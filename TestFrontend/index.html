@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日期填写测试系统</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            padding: 20px;
+            margin: 0;
+        }
+        
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            letter-spacing: -0.5px;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+        
+        .card-header {
+            background: linear-gradient(to right, #4b6cb7, #182848);
+            color: white;
+            padding: 25px 40px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .card-header i {
+            font-size: 2.5rem;
+            margin-right: 20px;
+        }
+        
+        .card-header h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+        
+        .form-container {
+            padding: 60px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        
+        .form-group {
+            position: relative;
+            margin-bottom: 40px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 1.3rem;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #4b6cb7;
+            box-shadow: 0 0 0 3px rgba(75, 108, 183, 0.2);
+            background: white;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(to right, #4b6cb7, #182848);
+            color: white;
+            border: none;
+            padding: 20px 50px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 40px auto 0;
+            box-shadow: 0 4px 15px rgba(75, 108, 183, 0.3);
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(75, 108, 183, 0.4);
+        }
+        
+        .test-info {
+            background: #e6f3ff;
+            border: 1px solid #b3d9ff;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            color: #0066cc;
+        }
+        
+        .test-info h3 {
+            margin: 0 0 10px 0;
+            color: #003d7a;
+        }
+        
+        .status-indicator {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5rem;
+        }
+        
+        .status-success { color: #10b981; }
+        .status-error { color: #ef4444; }
+        .status-pending { color: #f59e0b; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-calendar-check"></i> 日期测试系统</h1>
+            <p>专门用于测试语音助手日期填写功能</p>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-vial"></i>
+                <h2>日期填写测试</h2>
+            </div>
+            
+            <div class="form-container">
+                <div class="test-info">
+                    <h3><i class="fas fa-info-circle"></i> 测试说明</h3>
+                    <p>这个页面只有一个日期字段，专门用于测试语音助手的日期填写准确性。语音助手会直接识别并填写这个字段，无需处理其他复杂信息。</p>
+                </div>
+                
+                <form id="test-form">
+                    <div class="form-group">
+                        <label for="departure_date">
+                            <i class="far fa-calendar-alt"></i> 出发日期
+                        </label>
+                        <input type="date" id="departure_date" name="departure_date" required inputmode="numeric" autocomplete="off">
+                        <span id="status-indicator" class="status-indicator status-pending">⏳</span>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-check"></i> 确认提交
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('test-form');
+            const dateInput = document.getElementById('departure_date');
+            const statusIndicator = document.getElementById('status-indicator');
+            
+            // 日期规范化函数 (与主项目保持一致)
+            function normalizeDateRaw(raw) {
+                if (!raw) return raw;
+                const original = raw;
+                
+                // 替换中文/点/斜杠为标准分隔符
+                raw = raw.replace(/年|\.| /g,'-')
+                         .replace(/月/g,'-')
+                         .replace(/日/g,'')
+                         .replace(/\//g,'-')
+                         .replace(/--+/g,'-')
+                         .trim();
+                
+                // 处理纯数字: 20250926 -> 2025-09-26
+                if (/^\d{8}$/.test(raw)) {
+                    raw = raw.slice(0,4)+'-'+raw.slice(4,6)+'-'+raw.slice(6,8);
+                }
+                
+                // 宽松匹配并补零: 2025-9-26 -> 2025-09-26
+                const m = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+                if (m) {
+                    const y = m[1];
+                    const mo = m[2].padStart(2,'0');
+                    const d = m[3].padStart(2,'0');
+                    raw = `${y}-${mo}-${d}`;
+                }
+                
+                // 验证日期有效性
+                if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+                    const dt = new Date(raw);
+                    if (!isNaN(dt.getTime())) {
+                        const check = dt.toISOString().split('T')[0];
+                        if (check === raw) {
+                            if (original !== raw) {
+                                console.log('[DateNormalize] 原值:', original, '=> 规范:', raw);
+                            }
+                            return raw;
+                        }
+                    }
+                }
+                
+                console.warn('[DateNormalize] 无法规范化:', original);
+                return original;
+            }
+            
+            function updateStatus() {
+                const value = dateInput.value;
+                
+                if (!value) {
+                    statusIndicator.className = 'status-indicator status-pending';
+                    statusIndicator.textContent = '⏳';
+                } else if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+                    statusIndicator.className = 'status-indicator status-success';
+                    statusIndicator.textContent = '✅';
+                    console.log('[Success] 日期格式正确:', value);
+                } else {
+                    statusIndicator.className = 'status-indicator status-error';
+                    statusIndicator.textContent = '❌';
+                    console.error('[Error] 日期格式异常:', value);
+                }
+            }
+            
+            // 监听输入事件
+            dateInput.addEventListener('input', function() {
+                const originalValue = this.value;
+                console.log('[Input] 检测到输入:', originalValue);
+                
+                const normalized = normalizeDateRaw(originalValue);
+                if (normalized !== originalValue) {
+                    console.warn('[AutoFix] 自动修正:', originalValue, '->', normalized);
+                    this.value = normalized;
+                    this.dispatchEvent(new Event('change', {bubbles:true}));
+                }
+                
+                updateStatus();
+            });
+            
+            dateInput.addEventListener('change', function() {
+                console.log('[Change] 最终值:', this.value);
+                updateStatus();
+            });
+            
+            // 异常格式监控
+            let watchdogCount = 0;
+            const watchdog = setInterval(() => {
+                watchdogCount++;
+                const v = dateInput.value;
+                
+                if (v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+                    console.warn('[Watchdog] 发现异常格式:', v);
+                    const norm = normalizeDateRaw(v);
+                    if (norm !== v) {
+                        console.warn('[Watchdog] 强制修正:', v, '->', norm);
+                        dateInput.value = norm;
+                        dateInput.dispatchEvent(new Event('input', {bubbles:true}));
+                        dateInput.dispatchEvent(new Event('change', {bubbles:true}));
+                    }
+                }
+                
+                if (watchdogCount > 300) { // 30秒后停止
+                    clearInterval(watchdog);
+                    console.log('[Watchdog] 监控结束');
+                }
+            }, 100);
+            
+            // 表单提交
+            form.addEventListener('submit', function(event) {
+                event.preventDefault();
+                
+                const dateValue = dateInput.value;
+                if (!dateValue) {
+                    alert('请填写出发日期！');
+                    return;
+                }
+                
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(dateValue)) {
+                    alert('日期格式不正确，请检查！');
+                    return;
+                }
+                
+                console.log('[Submit] 测试完成，日期值:', dateValue);
+                alert(`✅ 测试成功！\n填写的日期: ${dateValue}\n格式: 正确的 YYYY-MM-DD`);
+            });
+            
+            // 初始化
+            updateStatus();
+            console.log('[Init] 日期测试页面已加载，等待填写...');
+            
+            // 自动聚焦 (帮助自动化工具定位)
+            setTimeout(() => {
+                dateInput.focus();
+                console.log('[Focus] 日期输入框已聚焦');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

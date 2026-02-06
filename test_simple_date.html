@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日期填写测试页面</title>
+    <style>
+        body {
+            font-family: 'Inter', Arial, sans-serif;
+            padding: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.2rem;
+        }
+        .form-group {
+            margin: 30px 0;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+        input[type="date"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+            box-sizing: border-box;
+        }
+        input[type="date"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+            background: white;
+        }
+        .status {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        .status.empty {
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+        .status.success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+        .status.error {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+        .info {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #1e40af;
+        }
+        .info h3 {
+            margin: 0 0 10px 0;
+            color: #1e3a8a;
+        }
+        .log-section {
+            margin-top: 30px;
+            border-top: 2px solid #e5e7eb;
+            padding-top: 20px;
+        }
+        .log-area {
+            background: #1f2937;
+            color: #f9fafb;
+            border-radius: 8px;
+            padding: 15px;
+            height: 200px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🗓️ 语音助手日期测试</h1>
+        
+        <div class="info">
+            <h3>📋 测试说明</h3>
+            <p>这个页面专门用于测试语音助手填写日期功能。页面只有一个出发日期字段，语音助手会直接定位并填写这个字段。</p>
+            <p><strong>测试方法：</strong>启动语音助手后，说"打开网页 file:///C:/Users/28903/Desktop/voicecomputer/test_simple_date.html 并提取需要填写的字段"</p>
+        </div>
+        
+        <form id="date-form">
+            <div class="form-group">
+                <label for="departure_date">📅 出发日期</label>
+                <input type="date" id="departure_date" name="departure_date" required inputmode="numeric" autocomplete="off">
+            </div>
+            
+            <div id="status" class="status empty">
+                状态: 等待填写日期
+            </div>
+        </form>
+        
+        <div class="log-section">
+            <h3>🔍 实时日志</h3>
+            <div class="log-area" id="log"></div>
+        </div>
+    </div>
+
+    <script>
+        const dateInput = document.getElementById('departure_date');
+        const statusDiv = document.getElementById('status');
+        const logArea = document.getElementById('log');
+        
+        let logCount = 0;
+        
+        function log(message, type = 'info') {
+            logCount++;
+            const timestamp = new Date().toLocaleTimeString();
+            const colors = {
+                'info': '#60a5fa',
+                'success': '#34d399', 
+                'error': '#f87171',
+                'warning': '#fbbf24'
+            };
+            const color = colors[type] || '#f9fafb';
+            
+            logArea.innerHTML += `<div style="color: ${color}">[${timestamp}] ${message}</div>`;
+            logArea.scrollTop = logArea.scrollHeight;
+            
+            if (logCount > 50) {
+                logArea.innerHTML = '<div style="color: #9ca3af">[日志已清理]</div>';
+                logCount = 1;
+            }
+        }
+        
+        function updateStatus() {
+            const value = dateInput.value;
+            
+            if (!value) {
+                statusDiv.className = 'status empty';
+                statusDiv.textContent = '状态: 等待填写日期';
+            } else if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+                statusDiv.className = 'status success';
+                statusDiv.textContent = `✅ 状态: 日期格式正确 - ${value}`;
+            } else {
+                statusDiv.className = 'status error';
+                statusDiv.textContent = `❌ 状态: 日期格式异常 - ${value}`;
+            }
+        }
+        
+        // 日期规范化函数 (复制自主页面的增强版本)
+        function normalizeDateRaw(raw) {
+            if (!raw) return raw;
+            const original = raw;
+            
+            // 替换中文/点/斜杠为标准分隔符
+            raw = raw.replace(/年|\.| /g,'-')
+                     .replace(/月/g,'-')
+                     .replace(/日/g,'')
+                     .replace(/\//g,'-')
+                     .replace(/--+/g,'-')
+                     .trim();
+            
+            // 处理纯数字: 20250926 -> 2025-09-26
+            if (/^\d{8}$/.test(raw)) {
+                raw = raw.slice(0,4)+'-'+raw.slice(4,6)+'-'+raw.slice(6,8);
+            }
+            
+            // 宽松匹配并补零: 2025-9-26 -> 2025-09-26
+            const m = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+            if (m) {
+                const y = m[1];
+                const mo = m[2].padStart(2,'0');
+                const d = m[3].padStart(2,'0');
+                raw = `${y}-${mo}-${d}`;
+            }
+            
+            // 验证日期有效性
+            if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+                const dt = new Date(raw);
+                if (!isNaN(dt.getTime())) {
+                    const check = dt.toISOString().split('T')[0];
+                    if (check === raw) {
+                        if (original !== raw) {
+                            log(`[规范化] "${original}" => "${raw}"`, 'success');
+                        }
+                        return raw;
+                    }
+                }
+            }
+            
+            log(`[规范化失败] 无法处理: "${original}"`, 'error');
+            return original;
+        }
+        
+        // 监听输入事件
+        dateInput.addEventListener('input', function() {
+            const originalValue = this.value;
+            log(`[输入检测] 原始值: "${originalValue}"`, 'info');
+            
+            const normalized = normalizeDateRaw(originalValue);
+            if (normalized !== originalValue) {
+                log(`[自动修正] "${originalValue}" -> "${normalized}"`, 'warning');
+                this.value = normalized;
+                this.dispatchEvent(new Event('change', {bubbles:true}));
+            }
+            
+            updateStatus();
+        });
+        
+        dateInput.addEventListener('change', function() {
+            log(`[最终确认] 日期值: "${this.value}"`, 'success');
+            updateStatus();
+        });
+        
+        // 异常格式监控 (检测类似 202509/02/06 的错误)
+        let watchdogCount = 0;
+        const watchdog = setInterval(() => {
+            watchdogCount++;
+            const v = dateInput.value;
+            
+            if (v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+                log(`[异常检测] 发现非标准格式: "${v}"`, 'error');
+                const norm = normalizeDateRaw(v);
+                if (norm !== v) {
+                    log(`[异常修正] "${v}" => "${norm}"`, 'warning');
+                    dateInput.value = norm;
+                    dateInput.dispatchEvent(new Event('input', {bubbles:true}));
+                    dateInput.dispatchEvent(new Event('change', {bubbles:true}));
+                }
+            }
+            
+            // 30秒后停止监控
+            if (watchdogCount > 300) {
+                clearInterval(watchdog);
+                log('[监控结束] 异常检测已停止', 'info');
+            }
+        }, 100);
+        
+        // 页面加载完成
+        log('📋 测试页面已就绪，等待语音助手填写日期...', 'info');
+        log('🎯 目标: 验证日期填写是否正确规范化为 YYYY-MM-DD 格式', 'info');
+        updateStatus();
+        
+        // 模拟设置焦点 (帮助自动化工具定位)
+        setTimeout(() => {
+            dateInput.focus();
+            log('[焦点设置] 日期输入框已聚焦，便于自动化定位', 'info');
+        }, 1000);
+    </script>
+</body>
+</html>

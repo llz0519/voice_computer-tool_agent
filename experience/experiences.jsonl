@@ -1,0 +1,1 @@
+{"task_text": "填写字段: 姓名", "ops": [{"type": "fill", "field": "姓名"}], "dom_context": {"url": "http://127.0.0.1:1516/Frontend/index.html"}, "success": true, "cost": {"llm_calls": 1}, "ts": 1756397889}
